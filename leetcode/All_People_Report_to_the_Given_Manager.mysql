@@ -1,0 +1,33 @@
+# Write your MySQL query statement below
+with tmp as (select 
+e.employee_id as e_employee_id
+, e.employee_name as e_employee_name
+, e.manager_id as e_manager_id
+, sec.employee_id as sec_employee_id
+, sec.employee_name as sec_employee_name
+, sec.manager_id as sec_manager_id
+, third.employee_id as third_employee_id
+, third.employee_name as third_employee_name
+, third.manager_id as third_manager_id
+, last.employee_id as last_employee_id
+, last.employee_name as last_employee_name
+, last.manager_id as last_manager_id
+-- , least(e.manager_id, third.manager_id, last.manager_id) as min_man
+from
+employees e
+left join employees sec on sec.employee_id =  e.manager_id
+left join employees third on third.employee_id = sec.manager_id
+left join employees last on last.employee_id = third.manager_id
+-- group by employee_id
+-- having 2 = 1  
+)
+
+select  
+e_employee_id as employee_id
+-- , e_manager_id
+-- , sec_manager_id
+-- , third_manager_id
+from tmp
+where e_employee_id <> 1
+and (e_manager_id =  1 or sec_manager_id = 1 or third_manager_id = 1)
+
