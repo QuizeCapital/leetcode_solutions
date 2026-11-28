@@ -1,0 +1,20 @@
+import pandas as pd
+
+def friday_purchases(purchases: pd.DataFrame) -> pd.DataFrame:
+    placeholder_df = pd.DataFrame({'week_of_month' : [1, 2, 3, 4]
+    ,'amount' : [0, 0 , 0 , 0]
+    ,'dates' : ['2023-11-03', '2023-11-10' , '2023-11-17' , '2023-11-24']
+    })
+    purchases['month'] = purchases['purchase_date'].dt.strftime('%m').astype(int)
+    purchases['week'] = (purchases["purchase_date"].dt.day - 1) // 7 + 1
+    purchases['day'] = purchases['purchase_date'].dt.strftime('%A')
+    purchases = purchases[(purchases['month'] == 11)
+    & (purchases['day'] == 'Friday')
+    ]
+
+    purchases = purchases.merge(placeholder_df, how = 'right', left_on = 'week', right_on = 'week_of_month')
+    purchases['amount_spend'] = purchases['amount_spend'].fillna(purchases['amount'])
+    purchases['purchase_date'] = purchases['purchase_date'].fillna(purchases['dates'])
+
+    purchases['total_amount'] = purchases.groupby('week_of_month')['amount_spend'].transform('sum')
+    return purchases[['week_of_month', 'purchase_date', 'total_amount']].drop_duplicates()
