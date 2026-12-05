@@ -1,0 +1,12 @@
+from collections import Counter
+class Solution(object):
+    def isFascinating(self, n):
+        """
+        :type n: int
+        :rtype: bool
+        """
+        num_str = str(n) + str(2 * n) + str(3 * n)
+        counted_freq = Counter(num_str)
+        if sorted(counted_freq.values(), reverse = True)[0] > 1 or [int(i) for i in sorted(counted_freq.keys())] != list(range(1, 10)):
+            return False
+        return True
