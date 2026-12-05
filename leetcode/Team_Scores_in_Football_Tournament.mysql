@@ -1,0 +1,27 @@
+# Write your MySQL query statement below
+with tmp as (
+    select 
+    *
+    , case when host_goals > guest_goals then 3
+           when host_goals = guest_goals then 1
+           else 0 end as points_host
+
+    , case when host_goals < guest_goals then 3
+           when host_goals = guest_goals then 1
+           else 0 end as points_guest
+
+    from matches
+),
+joins as 
+(select host_team ,sum(points_host) as points from tmp group by host_team 
+union all
+select guest_team ,sum(points_guest) from tmp group by guest_team)
+
+select 
+team_id
+, team_name
+,sum(ifnull(points,0)) as num_points
+from joins j
+right join teams t on j.host_team = t.team_id
+group by team_id, team_name
+order by num_points desc, team_id
