@@ -1,0 +1,19 @@
+# Write your MySQL query statement below
+with tmp as (
+    select 
+    * 
+    ,floor((day(purchase_date) -1) /7) + 1 as week_num
+    -- ,dayname(purchase_date) as day_name
+    ,day(purchase_date) as day_num
+    from Purchases
+    where dayname(purchase_date) = 'Friday'
+    and monthname(purchase_date) = 'November'
+)
+
+select 
+week_num as week_of_month
+, purchase_date
+, sum(amount_spend) as total_amount 
+from tmp
+group by week_num 
+order by week_of_month asc
