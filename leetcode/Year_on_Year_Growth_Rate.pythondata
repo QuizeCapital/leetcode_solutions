@@ -1,0 +1,15 @@
+import pandas as pd
+
+def calculate_yoy_growth(user_transactions: pd.DataFrame) -> pd.DataFrame:
+    df = user_transactions.copy()
+
+    df['year'] = df['transaction_date'].dt.strftime("%Y").astype(int)
+    df['curr_year_spend'] = df.groupby(['product_id', 'year'])['spend'].transform('sum')
+    df = df.drop_duplicates(['product_id', 'year'])
+
+    # df['prev_year_spend'] = df['curr_year_spend'].shift(1)
+    df['prev_year_spend'] = df.groupby(['product_id'])['curr_year_spend'].transform(lambda x : x.shift(1))
+    df['yoy_rate'] = round(((df['curr_year_spend'] - df['prev_year_spend']) / df['prev_year_spend'] * 100), 2)
+
+    return df[['year', 'product_id', 'curr_year_spend', 'prev_year_spend', 'yoy_rate']].sort_values(['product_id', 'year'], ascending = [True, True])
+    
