@@ -1,0 +1,28 @@
+# Write your MySQL query statement below
+with tmp as (select 
+*
+, last_value(event_type) over (partition by user_id ORDER BY event_date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) as subs
+, last_value(plan_name) over (partition by user_id ORDER BY event_date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) as current_plan
+, case when event_type = 'downgrade' then 1 else 0 end as dwngrd_cnt
+, max(monthly_amount) over (partition by user_id) as maximum_amount
+, last_value(monthly_amount) over (partition by user_id ORDER BY event_date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) as current_amount
+, last_value(monthly_amount) over (partition by user_id ORDER BY event_date ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) / max(monthly_amount) over (partition by user_id) as  avg_amount
+, min(event_date) over (partition by user_id) as first_date
+, max(event_date) over (partition by user_id) as last_date
+, datediff(max(event_date) over (partition by user_id), min(event_date) over (partition by user_id)) as day_diff
+from subscription_events
+)
+
+select
+user_id
+, max(current_plan) as current_plan
+, max(current_amount) as current_monthly_amount 
+, max(maximum_amount) as max_historical_amount 
+, max(day_diff) as days_as_subscriber
+from tmp 
+group by user_id
+having max(subs) != 'cancel'
+and sum(dwngrd_cnt) >= 1
+and max(avg_amount) < 0.5
+and max(day_diff) > 59
+order by days_as_subscriber desc, user_id asc
